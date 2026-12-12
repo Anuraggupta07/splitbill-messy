@@ -6,10 +6,20 @@ SPEC.md disagree, the code is wrong. Re-read SPEC.md after every pull.
 ## Contract rules (from SPEC.md, one per line)
 
 - Amounts are rupee strings with exactly 2 decimal places, such as `"100.00"`.
-- Split each expense equally in whole rupees (₹1 units), in the order the participants are listed.
-- Each leftover ₹1 goes to the next earlier name in the expense.
+- Split each expense equally in whole rupees (₹1 units) across its listed participants.
+- Keep a count of leftover ₹1s each person has received on earlier expenses in the group.
+- Each leftover ₹1 goes to the participant with the smallest count; ties go to the earlier name.
+- People not on an expense are skipped for that bill's leftovers.
+- Anything under ₹1 stays with the expense's first name and does not change their count.
 - The payer is owed 100% of the amount, then owes their own share like everyone else.
+- The settlement nets every expense in the order the expenses were recorded.
+- Debtors pay creditors, both in group order; each transfer is the smaller remaining amount.
+- No one both pays and receives.
 - Asha pays `"100.00"` for Dev, Rhea, Asha: Dev pays Asha `34.00`, Rhea pays Asha `33.00`.
+- She pays `"100.00"` again for the same three: Dev pays Asha `67.00`, Rhea pays Asha `67.00`.
+- Dinner, then Rhea pays `"10.50"` for Rhea, Dev, then dinner: Dev pays `72.00`, Rhea `62.00`.
+- Group Dev, Rhea, Asha, Kabir. Kabir pays `"200.00"` and Asha `"100.00"` for Dev, Rhea: Dev pays
+  Asha `100.00`, Dev pays Kabir `50.00`, Rhea pays Kabir `150.00`.
 - `POST /groups` with `name` and `participants` returns `201` and `{id, name, participants}`.
 - `POST /groups/{id}/expenses` with `payer`, `amount`, `description`, optional `participants` returns `201`.
 - `GET /groups/{id}/settlement` returns `{transfers: [{from, to, amount}]}`.
@@ -34,6 +44,7 @@ SPEC.md disagree, the code is wrong. Re-read SPEC.md after every pull.
 - Every SPEC.md check lives in `app/rules.py`. ValueError means `422`, NotFound means `404`.
 - `app/exceptions.py` maps NotFound to `404`, ValueError to `422`, anything else to `500`.
 - Money is whole paise (₹1 = 100 paise) in `app/currency_utils.py`. Never use floats for money.
+- `app/ledger.py` splits each expense with the running leftover count and nets the balances.
 - `app/settlement_engine.py` pairs debtors and creditors in group order.
 - `app/db.py` uses `?` parameters only. Never build SQL by pasting text.
 - Routes in `app/routes_*.py` stay thin: load, call a rule, store, respond.

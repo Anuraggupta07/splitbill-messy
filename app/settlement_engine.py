@@ -1,23 +1,12 @@
-"""Who pays whom. SPEC.md: split into whole rupees, leftover rupees to earlier names."""
+"""Who pays whom, from the net of every expense (SPEC.md).
 
-from app.currency_utils import format_paise, parse_paise, split_paise
+Walk the people who owe in group order and pay the people who are owed in group order. Each
+transfer is the smaller of the two remaining amounts. No one both pays and receives.
+"""
+
+from app.currency_utils import format_paise
+from app.ledger import net_balances
 from app.models import transfer_payload
-
-
-def balances_for(expenses, members):
-    """Net paise per member, in group order. Positive is owed, negative owes.
-
-    The payer is owed the full amount, then owes their own share like everyone else.
-    """
-    balances = {member: 0 for member in members}
-    for expense in expenses:
-        total = parse_paise(expense["amount"])
-        participants = expense["participants"] or list(members)
-        balances[expense["payer"]] += total
-        shares = split_paise(total, len(participants))
-        for person, share in zip(participants, shares, strict=True):
-            balances[person] -= share
-    return balances
 
 
 def _queues(balances):
@@ -27,7 +16,7 @@ def _queues(balances):
 
 
 def _pay(debtors, creditors):
-    """The first debtor pays the first creditor as much as both allow."""
+    """The first debtor pays the first creditor the smaller of the two remaining amounts."""
     debtor, creditor = debtors[0], creditors[0]
     paid = min(debtor[1], creditor[1])
     debtor[1] -= paid
@@ -40,7 +29,7 @@ def _pay(debtors, creditors):
 
 def settle(expenses, members):
     """Transfers that settle the group, debtors and creditors taken in group order."""
-    debtors, creditors = _queues(balances_for(expenses, members))
+    debtors, creditors = _queues(net_balances(expenses, members))
     transfers = []
     while debtors and creditors:
         transfers.append(_pay(debtors, creditors))

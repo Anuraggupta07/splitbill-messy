@@ -28,17 +28,3 @@ def format_paise(paise):
     """Render whole paise as a rupee string such as "34.00"."""
     rupees, rest = divmod(paise, PAISE_PER_RUPEE)
     return f"{rupees}.{rest:02d}"
-
-
-def split_paise(total, count):
-    """Split total paise into count whole-rupee shares.
-
-    Each leftover rupee goes to the next earlier name. Stray paise, if any,
-    go to the first name that did not get a leftover rupee.
-    """
-    rupees, leftover = divmod(total // PAISE_PER_RUPEE, count)
-    shares = [rupees * PAISE_PER_RUPEE] * count
-    for index in range(leftover):
-        shares[index] += PAISE_PER_RUPEE
-    shares[leftover] += total % PAISE_PER_RUPEE
-    return shares

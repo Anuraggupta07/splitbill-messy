@@ -4,7 +4,7 @@ import sys
 import pytest
 
 from app import demo
-from app.currency_utils import format_paise, parse_paise, split_paise
+from app.currency_utils import format_paise, parse_paise
 
 
 @pytest.mark.parametrize(
@@ -28,21 +28,6 @@ def test_parse_paise_refuses_bad_amounts(value):
 @pytest.mark.parametrize("paise, text", [(3400, "34.00"), (5, "0.05"), (123456, "1234.56")])
 def test_format_paise(paise, text):
     assert format_paise(paise) == text
-
-
-@pytest.mark.parametrize(
-    "total, count, shares",
-    [
-        (10000, 3, [3400, 3300, 3300]),
-        (20000, 3, [6700, 6700, 6600]),
-        (9900, 3, [3300, 3300, 3300]),
-        (10050, 3, [3400, 3350, 3300]),
-        (999, 1, [999]),
-    ],
-)
-def test_split_paise(total, count, shares):
-    assert split_paise(total, count) == shares
-    assert sum(shares) == total
 
 
 def test_demo_prints_the_correct_dinner(capsys, tmp_path, monkeypatch):

@@ -22,6 +22,50 @@ def test_leftover_follows_the_expense_order_not_the_group_order(client, make_gro
     ]
 
 
+def test_spec_second_dinner_moves_the_leftover_rupee_to_rhea(client, make_group, add_expense):
+    group_id = make_group()
+    add_expense(group_id, payer="Asha", amount="100.00", participants=["Dev", "Rhea", "Asha"])
+    add_expense(group_id, payer="Asha", amount="100.00", participants=["Dev", "Rhea", "Asha"])
+    assert transfers(client, group_id) == [
+        {"from": "Dev", "to": "Asha", "amount": "67.00"},
+        {"from": "Rhea", "to": "Asha", "amount": "67.00"},
+    ]
+
+
+def test_spec_paise_stay_with_first_name_and_do_not_count(client, make_group, add_expense):
+    group_id = make_group()
+    add_expense(group_id, payer="Asha", amount="100.00", participants=["Dev", "Rhea", "Asha"])
+    add_expense(group_id, payer="Rhea", amount="10.50", participants=["Rhea", "Dev"])
+    add_expense(group_id, payer="Asha", amount="100.00", participants=["Dev", "Rhea", "Asha"])
+    assert transfers(client, group_id) == [
+        {"from": "Dev", "to": "Asha", "amount": "72.00"},
+        {"from": "Rhea", "to": "Asha", "amount": "62.00"},
+    ]
+
+
+def test_spec_settlement_walks_debtors_and_creditors_in_group_order(
+    client, make_group, add_expense
+):
+    group_id = make_group(["Dev", "Rhea", "Asha", "Kabir"])
+    add_expense(group_id, payer="Kabir", amount="200.00", participants=["Dev", "Rhea"])
+    add_expense(group_id, payer="Asha", amount="100.00", participants=["Dev", "Rhea"])
+    assert transfers(client, group_id) == [
+        {"from": "Dev", "to": "Asha", "amount": "100.00"},
+        {"from": "Dev", "to": "Kabir", "amount": "50.00"},
+        {"from": "Rhea", "to": "Kabir", "amount": "150.00"},
+    ]
+
+
+def test_three_dinners_hand_one_leftover_to_each_person(client, make_group, add_expense):
+    group_id = make_group()
+    for _ in range(3):
+        add_expense(group_id, payer="Asha", amount="100.00")
+    assert transfers(client, group_id) == [
+        {"from": "Dev", "to": "Asha", "amount": "100.00"},
+        {"from": "Rhea", "to": "Asha", "amount": "100.00"},
+    ]
+
+
 def test_omitted_participants_means_whole_group_in_group_order(client, make_group, add_expense):
     group_id = make_group()
     response = add_expense(group_id, payer="Asha", amount="100.00")

@@ -11,20 +11,26 @@ REFUSED = (400, 422)
         ("get", "/groups/999"),
         ("get", "/groups/999/settlement"),
         ("get", "/groups/999/summary"),
+        ("get", "/groups/abc"),
+        ("get", "/groups/abc/settlement"),
+        ("get", "/groups/abc/summary"),
     ],
 )
 def test_missing_group_is_404(client, method, path):
     assert getattr(client, method)(path).status_code == 404
 
 
-def test_expense_for_missing_group_is_404(client):
-    response = client.post("/groups/999/expenses", json={"payer": "Asha", "amount": "10.00"})
+@pytest.mark.parametrize("group_id", ["999", "abc"])
+def test_expense_for_missing_group_is_404(client, group_id):
+    body = {"payer": "Asha", "amount": "10.00"}
+    response = client.post(f"/groups/{group_id}/expenses", json=body)
     assert response.status_code == 404
 
 
 @pytest.mark.parametrize(
     "amount",
-    ["abc", "", "-5.00", "0", "0.00", "1.001", "nan", "inf", "1e999999999", None, True, [], {"v": 1}],
+    ["abc", "", "-5.00", "0", "0.00", "1.001", "nan", "inf", "1e999999999"]
+    + [None, True, [], {"v": 1}],
 )
 def test_bad_amount_is_refused(make_group, add_expense, amount):
     response = add_expense(make_group(), payer="Asha", amount=amount)

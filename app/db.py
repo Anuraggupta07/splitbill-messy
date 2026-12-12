@@ -6,8 +6,8 @@ from app.config import database_path
 SCHEMA = (
     "CREATE TABLE IF NOT EXISTS groups (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)",
     "CREATE TABLE IF NOT EXISTS members (group_id INTEGER, name TEXT, position INTEGER)",
-    "CREATE TABLE IF NOT EXISTS expenses ("
-    "id INTEGER PRIMARY KEY AUTOINCREMENT, group_id INTEGER, payer TEXT, amount TEXT, description TEXT)",
+    "CREATE TABLE IF NOT EXISTS expenses (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+    "group_id INTEGER, payer TEXT, amount TEXT, description TEXT)",
     "CREATE TABLE IF NOT EXISTS expense_shares (expense_id INTEGER, name TEXT, position INTEGER)",
 )
 
@@ -38,7 +38,8 @@ def get_group(group_id):
         members = conn.execute(
             "SELECT name FROM members WHERE group_id = ? ORDER BY position", (group_id,)
         ).fetchall()
-    return {"id": row["id"], "name": row["name"], "participants": [item["name"] for item in members]}
+    participants = [item["name"] for item in members]
+    return {"id": row["id"], "name": row["name"], "participants": participants}
 
 
 def insert_expense(group_id, payer, amount, description, participants):
@@ -64,6 +65,7 @@ def _shares(conn, expense_id):
 def list_expenses(group_id):
     with closing(get_conn()) as conn:
         rows = conn.execute(
-            "SELECT id, payer, amount, description FROM expenses WHERE group_id = ? ORDER BY id", (group_id,)
+            "SELECT id, payer, amount, description FROM expenses WHERE group_id = ? ORDER BY id",
+            (group_id,),
         ).fetchall()
         return [{**dict(row), "participants": _shares(conn, row["id"])} for row in rows]

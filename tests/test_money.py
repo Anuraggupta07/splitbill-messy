@@ -1,3 +1,6 @@
+import runpy
+import sys
+
 import pytest
 
 from app import demo
@@ -13,7 +16,9 @@ def test_parse_paise_accepts_rupee_amounts(value, paise):
 
 
 @pytest.mark.parametrize(
-    "value", ["abc", "-1", "0", "0.001", "NaN", "Infinity", "sNaN", "1e999999999", "1000000000000.01", None, False]
+    "value",
+    ["abc", "-1", "0", "0.001", "NaN", "Infinity", "sNaN", "1e999999999", "1000000000000.01"]
+    + [None, False],
 )
 def test_parse_paise_refuses_bad_amounts(value):
     with pytest.raises(ValueError):
@@ -45,3 +50,10 @@ def test_demo_prints_the_correct_dinner(capsys, tmp_path, monkeypatch):
     demo.main()
     lines = capsys.readouterr().out.splitlines()
     assert lines[1:] == ["Dev pays Asha ₹34.00", "Rhea pays Asha ₹33.00"]
+
+
+def test_demo_runs_as_a_module(capsys, tmp_path, monkeypatch):
+    monkeypatch.setenv("SPLITBILL_DB", str(tmp_path / "demo.db"))
+    monkeypatch.delitem(sys.modules, "app.demo", raising=False)
+    runpy.run_module("app.demo", run_name="__main__")
+    assert "Dev pays Asha ₹34.00" in capsys.readouterr().out

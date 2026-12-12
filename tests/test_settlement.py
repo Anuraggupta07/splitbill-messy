@@ -80,6 +80,13 @@ def test_apostrophe_names_are_stored_and_settled(client, make_group, add_expense
     assert transfers(client, group_id) == [{"from": "Asha", "to": "O'Brien", "amount": "5.00"}]
 
 
+def test_names_are_stored_exactly_as_given(client, make_group):
+    group_id = make_group(["Mary Jane", "D'Souza"], name="  Goa trip ")
+    group = client.get(f"/groups/{group_id}").json()
+    assert group["name"] == "  Goa trip "
+    assert group["participants"] == ["Mary Jane", "D'Souza"]
+
+
 def test_summary_lists_each_transfer(client, make_group, add_expense, monkeypatch):
     monkeypatch.setenv("SPLITBILL_CURRENCY", "INR")
     group_id = make_group()

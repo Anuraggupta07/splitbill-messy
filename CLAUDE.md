@@ -17,8 +17,9 @@ disagree, the code is wrong.
 ## The score
 
 - Contract (30): the hidden checks follow SPEC.md. Re-read it after every pull.
-- Shape (25): `ruff check app` must report nothing. Lines at most 100 characters. Functions at most
-  45 lines and at most 8 branches.
+- Shape (25): `ruff check app` must report nothing. The checker runs Ruff rules E, F, I and B
+  (B905: give every `zip()` an explicit `strict=`). Lines at most 100 characters. Functions at
+  most 45 lines and at most 8 branches.
 - Tests (45): line coverage of `app/`. Keep it at 100%:
   `python -m pytest --cov=app --cov-report=term-missing`.
 

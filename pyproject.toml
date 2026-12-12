@@ -17,7 +17,7 @@ pythonpath = ["."]
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "C90", "PLR0912", "PLR0915"]
+select = ["E", "F", "I", "B", "W", "C90", "PLR0912", "PLR0915"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 8
